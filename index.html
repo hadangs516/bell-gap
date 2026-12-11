@@ -8,7 +8,7 @@
 <style>
   :root{
     --navy:#0F1B2D; --ink:#1B2433; --mid:#5A6472; --gray:#8A93A1;
-    --amber:#D99533; --red:#C8402F; --green:#2E7D5B; --line:#D7DCE3; --bg:#F6F7F9;
+    --amber:#D99533; --red:#C8402F; --green:#2E7D5B; --blue:#2F6C90; --line:#D7DCE3; --bg:#F6F7F9;
   }
   *{box-sizing:border-box}
   body{margin:0;background:#fff;color:var(--ink);
@@ -20,6 +20,7 @@
   .sub{font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,2.6vw,21px);line-height:1.5;color:var(--mid);max-width:34em}
   .rule{height:2px;background:var(--amber);margin:34px 0 0;border:0}
   h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin:48px 0 10px}
+  h3{font-size:15px;color:var(--navy);margin:22px 0 8px}
   p{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.65;margin:0 0 14px}
   .lede{font-size:19px;color:var(--navy)}
   ol.points{list-style:none;padding:0;margin:8px 0 0;counter-reset:p}
@@ -45,6 +46,39 @@
         font-size:13px;color:var(--gray);line-height:1.6}
   .meta b{color:var(--ink)}
   code{font-size:13px;background:var(--bg);padding:2px 5px}
+
+  /* demo */
+  .demo{border:1px solid var(--line);background:#fff;margin:18px 0 0}
+  .demo-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;
+             gap:10px;align-items:baseline;justify-content:space-between}
+  .demo-q{font-size:16px;font-weight:800;color:var(--navy)}
+  .badge{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;
+         color:var(--blue);background:#EDF3F7;border:1px solid #CFE0EA;padding:4px 8px;border-radius:2px}
+  .tight{font-size:12.5px;color:var(--mid);line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  .aria{font-size:12px;color:var(--mid);padding:0 18px 12px}
+  table.gap{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.gap th,table.gap td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.gap th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);font-weight:700}
+  table.gap td.cell{font-weight:700;color:var(--navy);white-space:nowrap}
+  .tag{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 7px;border-radius:2px;letter-spacing:.02em;white-space:nowrap}
+  .tag.late{color:#fff;background:var(--red)}
+  .tag.ontime{color:#fff;background:var(--green)}
+  .tag.noservice{color:var(--navy);background:#E7E9EC}
+  .tag.missing{color:#6B4A12;background:#F6E8CC}
+  .why{font-size:12.5px;color:var(--mid);line-height:1.45}
+  .togglebar{padding:14px 18px;background:var(--bg);border-top:1px solid var(--line);
+             display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .togglebar button{font:inherit;font-size:13.5px;font-weight:700;padding:10px 14px;border-radius:2px;
+                    border:1.5px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+  .togglebar button[aria-pressed="false"]{background:#fff;color:var(--navy)}
+  .togglebar .summary{font-size:13px;color:var(--navy);font-weight:700}
+  details.whybox{padding:0 18px 16px}
+  details.whybox summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--blue);padding:12px 0 6px}
+  details.whybox p{font-size:13.5px;margin:0 0 10px}
+  @media(max-width:560px){
+    table.gap th:nth-child(4),table.gap td:nth-child(4){display:none}
+    .wrap{padding:36px 16px 72px}
+  }
 </style>
 </head>
 <body>
@@ -88,6 +122,48 @@
     of minutes of drift — invisible until the timetable is read against the bell. (Illustrative.)</figcaption>
   </figure>
 
+  <h2>What the audit screen shows</h2>
+  <p>A working illustration of the interface the proposal describes: one school, five neighbourhood cells,
+  a bell at 08:20 and a five-minute buffer. The numbers are an illustrative trip set, not a measurement of
+  Pohang service. The point of the screen is that the reason for each cell is visible — a late cell names
+  its deciding trip, a missing timetable is never counted as impossible, and the bell-shift button shows
+  who is helped and who is not.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-q">Can the first bus beat the first bell?</div>
+      <div class="badge">Illustrative data · no live routes</div>
+    </div>
+    <div class="tight" style="padding:0 18px 6px" id="baseline-line">
+      Bell 08:20 · 5-minute buffer · arrive at the gate by 08:15
+    </div>
+    <div class="aria" aria-live="polite" id="live-summary"></div>
+
+    <table class="gap">
+      <thead>
+        <tr><th>Cell</th><th>Earliest at gate</th><th>Result</th><th>Deciding trip</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div class="togglebar">
+      <button id="shift" aria-pressed="true" type="button">Try a ten-minute bell shift</button>
+      <span class="summary" id="summary"></span>
+    </div>
+    <details class="whybox">
+      <summary>Why this result?</summary>
+      <p><b>Inputs.</b> Published first-run timetable (weekday), stop-to-gate walking time on the pedestrian
+      network, and the school's first bell. Each row keeps the page and date the timetable came from.</p>
+      <p><b>Rule.</b> <code>gap = (bell − buffer) − earliest arrival</code>. Exactly on the cutoff counts as
+      on time. A gap of zero or more is spare minutes.</p>
+      <p><b>Not counted as impossible.</b> A published timetable that says “no service” is a finding; a
+      timetable we could not read is “data missing”, and stays out of both the numerator and the failure
+      count until a person checks it.</p>
+      <p><b>Not a claim.</b> This page does not run live routes and does not measure Pohang. The pilot in
+      the proposal is what would replace these five rows with checked records.</p>
+    </details>
+  </div>
+
   <h2>The proposal</h2>
   <p>Nine pages: the Pohang case, why the gap survives, the definition, the fix menu, feasibility, impact,
   privacy and a twelve-week roadmap. Sources are cited, and no result is presented as measured — the pilot
@@ -96,15 +172,83 @@
   <div class="cta">
     <a class="btn" href="proposal.pdf">Read the proposal (PDF)</a>
     <a class="btn alt" href="https://frontier26.devpost.com/">FRONTIER//26</a>
+    <a class="btn alt" href="https://devpost.com/software/bell-gap">Devpost entry</a>
   </div>
 
   <div class="meta">
     <b>Jiyu Han</b> (한지유) · high-school student, Pohang, Republic of Korea · solo entry, SPARK track.<br>
-    A proposal, not a prototype: SPARK asks for research, feasibility and a visual proposal.
-    Every figure is quoted from a cited public source; AI tools were used for drafting and literature
-    search and are disclosed in the document.
+    A proposal, not a measured system: SPARK asks for research, feasibility and a visual proposal.
+    Every figure is quoted from a cited public source; AI tools were used for drafting, literature
+    search, the proposal figures and the screen illustration, and are disclosed here and in the document.
   </div>
 
 </div>
+
+<script>
+(function(){
+  var CELLS = [
+    {id:"C-01", arrive:"07:58", trip:"Run 130 · 07:41 stop → 9 min walk"},
+    {id:"C-02", arrive:null,   trip:"No published first run before the bell"},
+    {id:"C-03", arrive:"08:22", trip:"Run 107 · 07:52 stop → 11 min walk"},
+    {id:"C-04", arrive:"unknown", trip:"Timetable page not readable — needs a person"},
+    {id:"C-07", arrive:"08:31", trip:"Run 130 · 08:01 stop → 12 min walk"}
+  ];
+  var BELL = 8*60+20, BUFFER = 5, SHIFT = 10;
+
+  function toMin(s){
+    if(s===null || s==="unknown") return null;
+    var p = s.split(":"); return parseInt(p[0],10)*60 + parseInt(p[1],10);
+  }
+  function hhmm(m){ return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
+
+  var shifted = false;
+  var btn = document.getElementById("shift");
+  var tbody = document.getElementById("rows");
+  var summary = document.getElementById("summary");
+  var live = document.getElementById("live-summary");
+  var baseLine = document.getElementById("baseline-line");
+
+  function render(){
+    var bell = BELL + (shifted ? SHIFT : 0);
+    var cutoff = bell - BUFFER;
+    baseLine.textContent = "Bell " + hhmm(bell) + " · 5-minute buffer · arrive at the gate by " + hhmm(cutoff);
+    var late = 0, ontime = 0, other = 0, html = "";
+
+    CELLS.forEach(function(c){
+      var a = toMin(c.arrive), tag, result, cls;
+      if(c.arrive === "unknown"){
+        cls = "missing"; tag = "Data missing"; result = "not counted";
+        other++;
+      } else if(a === null){
+        cls = "noservice"; tag = "No service"; result = "no first run";
+        late++;
+      } else if(a > cutoff){
+        cls = "late"; tag = "Late";
+        result = (a - cutoff) + " min short"; late++;
+      } else {
+        cls = "ontime"; tag = "On time";
+        result = (cutoff - a === 0 ? "exactly on the cutoff" : (cutoff - a) + " min spare"); ontime++;
+      }
+      html += "<tr>"
+        + "<td class='cell'>" + c.id + "</td>"
+        + "<td>" + (c.arrive === "unknown" ? "—" : (a === null ? "no run" : hhmm(a))) + "</td>"
+        + "<td><span class='tag " + cls + "'>" + tag + "</span><div class='tight' style='margin-top:4px'>" + result + "</div></td>"
+        + "<td class='why'>" + c.trip + "</td>"
+        + "</tr>";
+    });
+
+    tbody.innerHTML = html;
+    summary.textContent = ontime + " on time · " + late + " not reachable · " + other + " unconfirmed";
+    live.textContent = (shifted ? "With a ten-minute later bell: " : "With the current bell: ")
+      + ontime + " of " + CELLS.length + " cells reach the gate on the published service, "
+      + late + " do not, " + other + " cannot be judged yet.";
+    btn.setAttribute("aria-pressed", shifted ? "false" : "true");
+    btn.textContent = shifted ? "Back to the current bell (08:20)" : "Try a ten-minute bell shift";
+  }
+
+  btn.addEventListener("click", function(){ shifted = !shifted; render(); });
+  render();
+})();
+</script>
 </body>
 </html>
