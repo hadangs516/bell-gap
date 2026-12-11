@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bell Gap — an audit for the first bell</title>
+<meta name="description" content="Bell Gap measures whether the first bell and the first bus agree, then prices the smallest fixes. FRONTIER//26 SPARK proposal by Jiyu Han.">
+<style>
+  :root{
+    --navy:#0F1B2D; --ink:#1B2433; --mid:#5A6472; --gray:#8A93A1;
+    --amber:#D99533; --red:#C8402F; --green:#2E7D5B; --line:#D7DCE3; --bg:#F6F7F9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:56px 24px 96px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--amber);text-transform:uppercase}
+  h1{font-size:clamp(44px,9vw,84px);line-height:.98;margin:14px 0 18px;color:var(--navy);letter-spacing:-.02em}
+  .sub{font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,2.6vw,21px);line-height:1.5;color:var(--mid);max-width:34em}
+  .rule{height:2px;background:var(--amber);margin:34px 0 0;border:0}
+  h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin:48px 0 10px}
+  p{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.65;margin:0 0 14px}
+  .lede{font-size:19px;color:var(--navy)}
+  ol.points{list-style:none;padding:0;margin:8px 0 0;counter-reset:p}
+  ol.points li{counter-increment:p;position:relative;padding-left:44px;margin:0 0 16px;
+               font-family:Georgia,"Times New Roman",serif;font-size:16.5px;line-height:1.6}
+  ol.points li::before{content:counter(p,decimal-leading-zero);position:absolute;left:0;top:2px;
+                       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+                       font-weight:800;font-size:13px;color:var(--red);letter-spacing:.04em}
+  ol.points b{color:var(--navy)}
+  .stats{display:flex;flex-wrap:wrap;gap:0;background:var(--bg);margin:34px 0}
+  .stat{flex:1 1 200px;padding:18px 20px;border-right:1px solid var(--line)}
+  .stat:last-child{border-right:0}
+  .stat .n{font-size:26px;font-weight:800;color:var(--navy);letter-spacing:-.01em}
+  .stat .l{font-size:12.5px;color:var(--gray);line-height:1.35;margin-top:6px}
+  figure{margin:34px 0 0}
+  img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+  figcaption{font-size:12.5px;color:var(--gray);line-height:1.5;margin-top:10px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin:40px 0 0}
+  .btn{display:inline-block;padding:12px 20px;background:var(--navy);color:#fff;text-decoration:none;
+       font-size:14px;font-weight:700;border-radius:2px}
+  .btn.alt{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .meta{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+        font-size:13px;color:var(--gray);line-height:1.6}
+  .meta b{color:var(--ink)}
+  code{font-size:13px;background:var(--bg);padding:2px 5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">FRONTIER//26 · SPARK (Ideathon) · December 2026</div>
+  <h1>Bell&nbsp;Gap</h1>
+  <p class="sub">An audit that measures whether the first bell and the first bus agree — and buys back
+  minutes instead of buses.</p>
+  <hr class="rule">
+
+  <h2>The idea in one page</h2>
+  <p class="lede">Every school morning is an appointment between two institutions that never speak to each
+  other: a bell and a bus. Bell Gap measures, neighbourhood by neighbourhood, whether a student can reach
+  the school gate before the first bell on the bus service that already exists — and then prices the
+  smallest changes that would fix it.</p>
+
+  <ol class="points">
+    <li><b>The unit is a gap, not a route.</b> For each neighbourhood the audit finds the earliest feasible
+      arrival at the gate and subtracts it from the bell. A negative gap is a student who cannot be on
+      time, whatever app they open.</li>
+    <li><b>The output is a menu, not a map.</b> Each candidate fix — shift the bell ten minutes, move one
+      first run, add a one-kilometre feeder — is ranked by students rescued per vehicle-minute. A school
+      can act on a Wednesday; a city can act in a budget cycle.</li>
+    <li><b>The method is glass-box.</b> Every red cell names the exact trips that make it late, so a
+      transport planner can disagree with the audit in public — and win, if the trips say so.</li>
+    <li><b>AI does the reading, not the deciding.</b> Language models turn published timetables,
+      route-change notices and school schedules into a dated, page-referenced data model. The arithmetic,
+      the search and the judgement stay deterministic.</li>
+  </ol>
+
+  <div class="stats">
+    <div class="stat"><div class="n">37.9 bn</div><div class="l">won of annual bus subsidy in Pohang (2024), up 281% since 2018</div></div>
+    <div class="stat"><div class="n">22</div><div class="l">schools running their own contract buses since the 2024 shutdown</div></div>
+    <div class="stat"><div class="n">10.7%</div><div class="l">of students surveyed say bus times miss school hours</div></div>
+  </div>
+
+  <figure>
+    <img src="assets/fig1_timeline.png" alt="Four neighbourhoods on a timeline from 07:00 to 08:40; two arrive before the 08:20 bell, two do not.">
+    <figcaption>Two neighbourhoods are served; two are not. The difference is not a missing bus but a handful
+    of minutes of drift — invisible until the timetable is read against the bell. (Illustrative.)</figcaption>
+  </figure>
+
+  <h2>The proposal</h2>
+  <p>Nine pages: the Pohang case, why the gap survives, the definition, the fix menu, feasibility, impact,
+  privacy and a twelve-week roadmap. Sources are cited, and no result is presented as measured — the pilot
+  starts in the document, not behind it.</p>
+
+  <div class="cta">
+    <a class="btn" href="proposal.pdf">Read the proposal (PDF)</a>
+    <a class="btn alt" href="https://frontier26.devpost.com/">FRONTIER//26</a>
+  </div>
+
+  <div class="meta">
+    <b>Jiyu Han</b> (한지유) · high-school student, Pohang, Republic of Korea · solo entry, SPARK track.<br>
+    A proposal, not a prototype: SPARK asks for research, feasibility and a visual proposal.
+    Every figure is quoted from a cited public source; AI tools were used for drafting and literature
+    search and are disclosed in the document.
+  </div>
+
+</div>
+</body>
+</html>
