@@ -2,24 +2,51 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bell Gap — an audit for the first bell</title>
 <meta name="description" content="Bell Gap measures whether the first bell and the first bus agree, then prices the smallest fixes. FRONTIER//26 SPARK proposal by Jiyu Han.">
+<meta name="theme-color" content="#0F1B2D">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bell Gap — an audit for the first bell">
+<meta property="og:description" content="Measure the minutes between the earliest bus and the first bell, then price the smallest fix. FRONTIER//26 · SPARK proposal.">
+<meta property="og:url" content="https://hadangs516.github.io/bell-gap/">
+<meta property="og:image" content="https://hadangs516.github.io/bell-gap/assets/fig1_timeline.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F1B2D'/%3E%3Crect x='6' y='15' width='20' height='3' fill='%23D99533'/%3E%3C/svg%3E">
 <style>
   :root{
-    --navy:#0F1B2D; --ink:#1B2433; --mid:#5A6472; --gray:#8A93A1;
-    --amber:#D99533; --red:#C8402F; --green:#2E7D5B; --blue:#2F6C90; --line:#D7DCE3; --bg:#F6F7F9;
+    --navy:#0F1B2D; --ink:#1B2433; --mid:#5A6472; --gray:#646C79;
+    --amber:#D99533; --amber-text:#9A5B0E;
+    --red:#C8402F; --green:#2E7D5B; --blue:#2F6C90; --line:#D7DCE3; --bg:#F6F7F9;
+    --focus:#2F6C90;
+    --pad-x:24px;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:#fff;color:var(--ink);
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{margin:0;background:#fff;color:var(--ink);overflow-wrap:break-word;
        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
        -webkit-font-smoothing:antialiased}
-  .wrap{max-width:860px;margin:0 auto;padding:56px 24px 96px}
-  .eyebrow{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--amber);text-transform:uppercase}
+  .wrap{max-width:860px;margin:0 auto;
+        padding:56px max(var(--pad-x),env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(var(--pad-x),env(safe-area-inset-left))}
+  .skip{position:absolute;left:-9999px;top:0}
+  .skip:focus{left:12px;top:12px;z-index:10;background:#fff;color:var(--navy);padding:12px 16px;
+              border:2px solid var(--focus);font-weight:700;text-decoration:none}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+  .eyebrow{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--amber-text);text-transform:uppercase}
   h1{font-size:clamp(44px,9vw,84px);line-height:.98;margin:14px 0 18px;color:var(--navy);letter-spacing:-.02em}
   .sub{font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,2.6vw,21px);line-height:1.5;color:var(--mid);max-width:34em}
+
+  /* hero: the whole pitch before the first scroll */
+  .pitch{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+         border-top:2px solid var(--amber)}
+  .pitch li{padding:14px 16px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink)}
+  .pitch .k{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;
+            color:var(--amber-text);margin-bottom:4px}
   .rule{height:2px;background:var(--amber);margin:34px 0 0;border:0}
-  h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin:48px 0 10px}
+
+  h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber-text);margin:48px 0 10px;scroll-margin-top:16px}
   h3{font-size:15px;color:var(--navy);margin:22px 0 8px}
   p{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.65;margin:0 0 14px}
   .lede{font-size:19px;color:var(--navy)}
@@ -30,64 +57,113 @@
                        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
                        font-weight:800;font-size:13px;color:var(--red);letter-spacing:.04em}
   ol.points b{color:var(--navy)}
-  .stats{display:flex;flex-wrap:wrap;gap:0;background:var(--bg);margin:34px 0}
-  .stat{flex:1 1 200px;padding:18px 20px;border-right:1px solid var(--line)}
-  .stat:last-child{border-right:0}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);margin:34px 0 0;
+         border:1px solid var(--line)}
+  .stat{background:var(--bg);padding:18px 20px}
   .stat .n{font-size:26px;font-weight:800;color:var(--navy);letter-spacing:-.01em}
-  .stat .l{font-size:12.5px;color:var(--gray);line-height:1.35;margin-top:6px}
+  .stat .l{font-size:12.5px;color:var(--gray);line-height:1.4;margin-top:6px}
+  .stat .src{font-size:11.5px;color:var(--gray);margin-top:8px;font-style:italic}
+
   figure{margin:34px 0 0}
-  img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+  img{max-width:100%;height:auto;display:block;border:1px solid var(--line);background:var(--bg)}
   figcaption{font-size:12.5px;color:var(--gray);line-height:1.5;margin-top:10px}
+
   .cta{display:flex;flex-wrap:wrap;gap:12px;margin:40px 0 0}
-  .btn{display:inline-block;padding:12px 20px;background:var(--navy);color:#fff;text-decoration:none;
-       font-size:14px;font-weight:700;border-radius:2px}
-  .btn.alt{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .cta-top{margin:24px 0 0}
+  .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;background:var(--navy);color:#fff;
+       text-decoration:none;font-size:14px;font-weight:700;border-radius:2px;border:1.5px solid var(--navy)}
+  .btn.alt{background:#fff;color:var(--navy)}
+  .btn .small{font-weight:400;margin-left:6px;opacity:.85}
+  .btn:hover{filter:brightness(1.15)}
+  .btn.alt:hover{background:var(--bg);filter:none}
+
   .meta{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
         font-size:13px;color:var(--gray);line-height:1.6}
   .meta b{color:var(--ink)}
-  code{font-size:13px;background:var(--bg);padding:2px 5px}
+  code{font-size:13px;background:var(--bg);padding:2px 5px;overflow-wrap:anywhere}
 
   /* demo */
-  .demo{border:1px solid var(--line);background:#fff;margin:18px 0 0}
+  .demo{border:1px solid var(--line);background:#fff;margin:18px 0 0;scroll-margin-top:16px}
   .demo-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;
              gap:10px;align-items:baseline;justify-content:space-between}
-  .demo-q{font-size:16px;font-weight:800;color:var(--navy)}
+  .demo-q{font-size:16px;font-weight:800;color:var(--navy);margin:0;letter-spacing:0;text-transform:none}
   .badge{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;
          color:var(--blue);background:#EDF3F7;border:1px solid #CFE0EA;padding:4px 8px;border-radius:2px}
   .tight{font-size:12.5px;color:var(--mid);line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-  .aria{font-size:12px;color:var(--mid);padding:0 18px 12px}
+  .baseline{padding:12px 18px 6px;font-weight:700;color:var(--navy)}
   table.gap{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.gap caption{text-align:left}
   table.gap th,table.gap td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
   table.gap th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);font-weight:700}
   table.gap td.cell{font-weight:700;color:var(--navy);white-space:nowrap}
+  table.gap tr.changed{background:#EEF6F1}
   .tag{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 7px;border-radius:2px;letter-spacing:.02em;white-space:nowrap}
   .tag.late{color:#fff;background:var(--red)}
   .tag.ontime{color:#fff;background:var(--green)}
   .tag.noservice{color:var(--navy);background:#E7E9EC}
   .tag.missing{color:#6B4A12;background:#F6E8CC}
+  .delta{display:block;margin-top:4px;font-size:12px;font-weight:700;color:var(--green)}
   .why{font-size:12.5px;color:var(--mid);line-height:1.45}
   .togglebar{padding:14px 18px;background:var(--bg);border-top:1px solid var(--line);
-             display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .togglebar button{font:inherit;font-size:13.5px;font-weight:700;padding:10px 14px;border-radius:2px;
-                    border:1.5px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
-  .togglebar button[aria-pressed="false"]{background:#fff;color:var(--navy)}
-  .togglebar .summary{font-size:13px;color:var(--navy);font-weight:700}
+             display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+  .togglebar button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:10px 16px;border-radius:2px;
+                    border:1.5px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;touch-action:manipulation}
+  .togglebar button[aria-pressed="true"]{background:#fff;color:var(--navy)}
+  .togglebar .summary{font-size:13px;color:var(--navy);font-weight:700;line-height:1.45}
+  .effect{margin:0;padding:0 18px 14px;background:var(--bg);font-family:inherit;font-size:13px;line-height:1.5;color:var(--ink)}
+  .effect:empty{display:none}
   details.whybox{padding:0 18px 16px}
-  details.whybox summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--blue);padding:12px 0 6px}
+  details.whybox summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--blue);min-height:44px;
+                         display:flex;align-items:center}
   details.whybox p{font-size:13.5px;margin:0 0 10px}
-  @media(max-width:560px){
-    table.gap th:nth-child(4),table.gap td:nth-child(4){display:none}
-    .wrap{padding:36px 16px 72px}
+  .noscript{padding:10px 18px;font-size:12.5px;color:var(--mid)}
+
+  @media(max-width:720px){
+    .pitch{grid-template-columns:1fr}
+    .pitch li{padding:12px 0 0}
+    .stats{grid-template-columns:1fr}
   }
+  @media(max-width:560px){
+    :root{--pad-x:16px}
+    .wrap{padding-top:36px;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+    .cta .btn{flex:1 1 100%;justify-content:center}
+    /* keep the deciding trip on phones: the table becomes one card per cell */
+    table.gap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    table.gap,table.gap tbody,table.gap tr,table.gap td{display:block;width:100%}
+    table.gap tr{padding:10px 14px;border-bottom:1px solid var(--line)}
+    table.gap td{border:0;padding:3px 0;display:grid;grid-template-columns:7.5em 1fr;gap:8px}
+    table.gap td::before{content:attr(data-label);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+                         color:var(--gray);font-weight:700;padding-top:2px}
+    table.gap td.cell{white-space:normal}
+  }
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<a class="skip" href="#audit">Skip to the audit screen</a>
+<main class="wrap" id="top">
 
   <div class="eyebrow">FRONTIER//26 · SPARK (Ideathon) · December 2026</div>
   <h1>Bell&nbsp;Gap</h1>
   <p class="sub">An audit that measures whether the first bell and the first bus agree — and buys back
   minutes instead of buses.</p>
+
+  <ul class="pitch" aria-label="The proposal in three lines">
+    <li><span class="k">Problem</span>Pohang pays for buses and 22 schools hire their own, yet no tool holds the
+      bus timetable and the school bell side by side.</li>
+    <li><span class="k">Idea</span>Measure the minutes between the earliest bus and the first bell, then price the
+      smallest fix that closes them.</li>
+    <li><span class="k">Ask</span>Four weeks and two schools for one Gap Map, one Fix Menu and one page a council
+      can read.</li>
+  </ul>
+
+  <div class="cta cta-top">
+    <a class="btn" href="#audit">Try the audit screen</a>
+    <a class="btn alt" href="proposal.pdf">Read the proposal<span class="small">PDF · 9 pages · 0.4 MB</span></a>
+  </div>
+
   <hr class="rule">
 
   <h2>The idea in one page</h2>
@@ -110,46 +186,56 @@
       the search and the judgement stay deterministic.</li>
   </ol>
 
-  <div class="stats">
-    <div class="stat"><div class="n">37.9 bn</div><div class="l">won of annual bus subsidy in Pohang (2024), up 281% since 2018</div></div>
-    <div class="stat"><div class="n">22</div><div class="l">schools running their own contract buses since the 2024 shutdown</div></div>
-    <div class="stat"><div class="n">10.7%</div><div class="l">of students surveyed say bus times miss school hours</div></div>
+  <div class="stats" role="list">
+    <div class="stat" role="listitem"><div class="n">37.9 bn</div><div class="l">won of annual bus subsidy in Pohang (2024), 2.8× the 2018 level</div><div class="src">Pohang City Council, 10 Jun 2025</div></div>
+    <div class="stat" role="listitem"><div class="n">22</div><div class="l">Pohang schools running their own contract buses since the 2024 shutdown</div><div class="src">Yeongnam Ilbo, 3 Mar 2025</div></div>
+    <div class="stat" role="listitem"><div class="n">10.7%</div><div class="l">of students surveyed in Jeju say school hours do not match bus times</div><div class="src">Jeju Office of Education, 2026, n = 3,257</div></div>
   </div>
 
   <figure>
-    <img src="assets/fig1_timeline.png" alt="Four neighbourhoods on a timeline from 07:00 to 08:40; two arrive before the 08:20 bell, two do not.">
+    <img src="assets/fig1_timeline.png" width="1924" height="884" loading="lazy" decoding="async"
+         alt="Four neighbourhoods on a timeline from 07:00 to 08:40; two arrive before the 08:20 bell, two do not.">
     <figcaption>Two neighbourhoods are served; two are not. The difference is not a missing bus but a handful
     of minutes of drift — invisible until the timetable is read against the bell. (Illustrative.)</figcaption>
   </figure>
 
-  <h2>What the audit screen shows</h2>
+  <h2 id="audit-title">What the audit screen shows</h2>
   <p>A working illustration of the interface the proposal describes: one school, five neighbourhood cells,
-  a bell at 08:20 and a five-minute buffer. The numbers are an illustrative trip set, not a measurement of
-  Pohang service. The point of the screen is that the reason for each cell is visible — a late cell names
+  a bell at 08:20 and a five-minute buffer. The numbers are the illustrative trip set from Table 1 of the
+  proposal, not a measurement of Pohang service. The point of the screen is that the reason for each cell is visible — a late cell names
   its deciding trip, a missing timetable is never counted as impossible, and the bell-shift button shows
   who is helped and who is not.</p>
 
-  <div class="demo">
+  <section class="demo" id="audit" aria-labelledby="demo-q" tabindex="-1">
     <div class="demo-head">
-      <div class="demo-q">Can the first bus beat the first bell?</div>
+      <h3 class="demo-q" id="demo-q">Can the first bus beat the first bell?</h3>
       <div class="badge">Illustrative data · no live routes</div>
     </div>
-    <div class="tight" style="padding:0 18px 6px" id="baseline-line">
+    <div class="tight baseline" id="baseline-line">
       Bell 08:20 · 5-minute buffer · arrive at the gate by 08:15
     </div>
-    <div class="aria" aria-live="polite" id="live-summary"></div>
 
-    <table class="gap">
-      <thead>
-        <tr><th>Cell</th><th>Earliest at gate</th><th>Result</th><th>Deciding trip</th></tr>
+    <table class="gap" role="table">
+      <caption class="sr-only">Earliest arrival at the school gate for five neighbourhood cells, against the first bell</caption>
+      <thead role="rowgroup">
+        <tr role="row"><th scope="col" role="columnheader">Cell</th><th scope="col" role="columnheader">Earliest at gate</th><th scope="col" role="columnheader">Result</th><th scope="col" role="columnheader">Deciding trip</th></tr>
       </thead>
-      <tbody id="rows"></tbody>
+      <!-- Pre-rendered with the current bell so the screen is complete before (or without) JavaScript. -->
+      <tbody id="rows" role="rowgroup">
+        <tr role="row"><td role="cell" class="cell" data-label="Cell">D-14</td><td role="cell" data-label="At gate">08:12</td><td role="cell" data-label="Result"><span class="tag ontime">On time</span><div class="tight" style="margin-top:4px">3 min spare</div></td><td role="cell" class="why" data-label="Deciding trip">Route 122 · 07:38 → 08:04, walk 8 min</td></tr>
+        <tr role="row"><td role="cell" class="cell" data-label="Cell">C-02</td><td role="cell" data-label="At gate">no run</td><td role="cell" data-label="Result"><span class="tag noservice">No service</span><div class="tight" style="margin-top:4px">no first run</div></td><td role="cell" class="why" data-label="Deciding trip">No published first run before the bell</td></tr>
+        <tr role="row"><td role="cell" class="cell" data-label="Cell">C-03</td><td role="cell" data-label="At gate">08:22</td><td role="cell" data-label="Result"><span class="tag late">Late</span><div class="tight" style="margin-top:4px">7 min short</div></td><td role="cell" class="why" data-label="Deciding trip">Route 122 · 07:41 → 08:14, walk 8 min</td></tr>
+        <tr role="row"><td role="cell" class="cell" data-label="Cell">C-04</td><td role="cell" data-label="At gate">—</td><td role="cell" data-label="Result"><span class="tag missing">Data missing</span><div class="tight" style="margin-top:4px">not counted</div></td><td role="cell" class="why" data-label="Deciding trip">Timetable page not readable — needs a person</td></tr>
+        <tr role="row"><td role="cell" class="cell" data-label="Cell">C-07</td><td role="cell" data-label="At gate">08:31</td><td role="cell" data-label="Result"><span class="tag late">Late</span><div class="tight" style="margin-top:4px">16 min short</div></td><td role="cell" class="why" data-label="Deciding trip">Route 107 · 07:30 → 08:19, walk 12 min</td></tr>
+      </tbody>
     </table>
 
     <div class="togglebar">
-      <button id="shift" aria-pressed="true" type="button">Try a ten-minute bell shift</button>
-      <span class="summary" id="summary"></span>
+      <button id="shift" aria-pressed="false" type="button" hidden>Shift the bell 10 minutes later</button>
+      <span class="summary" id="summary">1 on time · 3 not reachable · 1 unconfirmed</span>
     </div>
+    <p class="effect" id="effect" aria-live="polite"></p>
+    <noscript><div class="noscript">The bell-shift button needs JavaScript; the table above shows the current bell.</div></noscript>
     <details class="whybox">
       <summary>Why this result?</summary>
       <p><b>Inputs.</b> Published first-run timetable (weekday), stop-to-gate walking time on the pedestrian
@@ -162,7 +248,7 @@
       <p><b>Not a claim.</b> This page does not run live routes and does not measure Pohang. The pilot in
       the proposal is what would replace these five rows with checked records.</p>
     </details>
-  </div>
+  </section>
 
   <h2>The proposal</h2>
   <p>Nine pages: the Pohang case, why the gap survives, the definition, the fix menu, feasibility, impact,
@@ -170,28 +256,29 @@
   starts in the document, not behind it.</p>
 
   <div class="cta">
-    <a class="btn" href="proposal.pdf">Read the proposal (PDF)</a>
-    <a class="btn alt" href="https://frontier26.devpost.com/">FRONTIER//26</a>
+    <a class="btn" href="proposal.pdf">Read the proposal<span class="small">PDF · 9 pages · 0.4 MB</span></a>
     <a class="btn alt" href="https://devpost.com/software/bell-gap">Devpost entry</a>
+    <a class="btn alt" href="https://frontier26.devpost.com/">FRONTIER//26</a>
   </div>
 
-  <div class="meta">
-    <b>Jiyu Han</b> (한지유) · high-school student, Pohang, Republic of Korea · solo entry, SPARK track.<br>
+  <footer class="meta">
+    <b>Jiyu Han</b> (<span lang="ko">한지유</span>) · high-school student, Pohang, Republic of Korea · solo entry, SPARK track.<br>
     A proposal, not a measured system: SPARK asks for research, feasibility and a visual proposal.
     Every figure is quoted from a cited public source; AI tools were used for drafting, literature
     search, the proposal figures and the screen illustration, and are disclosed here and in the document.
-  </div>
+  </footer>
 
-</div>
+</main>
 
 <script>
 (function(){
   var CELLS = [
-    {id:"C-01", arrive:"07:58", trip:"Run 130 · 07:41 stop → 9 min walk"},
+    // Same illustrative trips as Table 1 of the proposal (depart → stop at the gate, then the walk).
+    {id:"D-14", arrive:"08:12", trip:"Route 122 · 07:38 → 08:04, walk 8 min"},
     {id:"C-02", arrive:null,   trip:"No published first run before the bell"},
-    {id:"C-03", arrive:"08:22", trip:"Run 107 · 07:52 stop → 11 min walk"},
+    {id:"C-03", arrive:"08:22", trip:"Route 122 · 07:41 → 08:14, walk 8 min"},
     {id:"C-04", arrive:"unknown", trip:"Timetable page not readable — needs a person"},
-    {id:"C-07", arrive:"08:31", trip:"Run 130 · 08:01 stop → 12 min walk"}
+    {id:"C-07", arrive:"08:31", trip:"Route 107 · 07:30 → 08:19, walk 12 min"}
   ];
   var BELL = 8*60+20, BUFFER = 5, SHIFT = 10;
 
@@ -200,54 +287,76 @@
     var p = s.split(":"); return parseInt(p[0],10)*60 + parseInt(p[1],10);
   }
   function hhmm(m){ return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
 
-  var shifted = false;
+  // Pure: one cell against one cutoff. Kept separate so it can be tested without a page.
+  function classify(c, cutoff){
+    var a = toMin(c.arrive);
+    if(c.arrive === "unknown") return {state:"missing", tag:"Data missing", result:"not counted", at:"—"};
+    if(a === null) return {state:"noservice", tag:"No service", result:"no first run", at:"no run"};
+    if(a > cutoff) return {state:"late", tag:"Late", result:(a - cutoff) + " min short", at:hhmm(a)};
+    return {state:"ontime", tag:"On time", at:hhmm(a),
+            result:(cutoff - a === 0 ? "exactly on the cutoff" : (cutoff - a) + " min spare")};
+  }
+  function audit(shifted){
+    var bell = BELL + (shifted ? SHIFT : 0), cutoff = bell - BUFFER;
+    return {bell:bell, cutoff:cutoff, rows:CELLS.map(function(c){ return {cell:c, r:classify(c, cutoff)}; })};
+  }
+
   var btn = document.getElementById("shift");
   var tbody = document.getElementById("rows");
   var summary = document.getElementById("summary");
-  var live = document.getElementById("live-summary");
+  var effect = document.getElementById("effect");
   var baseLine = document.getElementById("baseline-line");
+  var base = audit(false);
+  var shifted = false;
 
-  function render(){
-    var bell = BELL + (shifted ? SHIFT : 0);
-    var cutoff = bell - BUFFER;
-    baseLine.textContent = "Bell " + hhmm(bell) + " · 5-minute buffer · arrive at the gate by " + hhmm(cutoff);
-    var late = 0, ontime = 0, other = 0, html = "";
+  function render(announce){
+    var now = audit(shifted), late = 0, ontime = 0, other = 0, html = "", rescued = [], still = [];
+    baseLine.textContent = "Bell " + hhmm(now.bell) + " · 5-minute buffer · arrive at the gate by " + hhmm(now.cutoff);
 
-    CELLS.forEach(function(c){
-      var a = toMin(c.arrive), tag, result, cls;
-      if(c.arrive === "unknown"){
-        cls = "missing"; tag = "Data missing"; result = "not counted";
-        other++;
-      } else if(a === null){
-        cls = "noservice"; tag = "No service"; result = "no first run";
-        late++;
-      } else if(a > cutoff){
-        cls = "late"; tag = "Late";
-        result = (a - cutoff) + " min short"; late++;
-      } else {
-        cls = "ontime"; tag = "On time";
-        result = (cutoff - a === 0 ? "exactly on the cutoff" : (cutoff - a) + " min spare"); ontime++;
-      }
-      html += "<tr>"
-        + "<td class='cell'>" + c.id + "</td>"
-        + "<td>" + (c.arrive === "unknown" ? "—" : (a === null ? "no run" : hhmm(a))) + "</td>"
-        + "<td><span class='tag " + cls + "'>" + tag + "</span><div class='tight' style='margin-top:4px'>" + result + "</div></td>"
-        + "<td class='why'>" + c.trip + "</td>"
+    if(!now.rows.length){
+      tbody.innerHTML = "<tr><td colspan='4'>No cells loaded for this school yet.</td></tr>";
+      summary.textContent = ""; effect.textContent = ""; return;
+    }
+    now.rows.forEach(function(row, i){
+      var r = row.r, before = base.rows[i].r.state;
+      var changed = shifted && before !== r.state;
+      if(r.state === "ontime") ontime++; else if(r.state === "missing") other++; else late++;
+      if(changed && r.state === "ontime") rescued.push(row.cell.id);
+      if(shifted && r.state === "late") still.push(row.cell.id + " (" + r.result + ")");
+      html += "<tr role='row'" + (changed ? " class='changed'" : "") + ">"
+        + "<td role='cell' class='cell' data-label='Cell'>" + esc(row.cell.id) + "</td>"
+        + "<td role='cell' data-label='At gate'>" + esc(r.at) + "</td>"
+        + "<td role='cell' data-label='Result'><span class='tag " + r.state + "'>" + esc(r.tag) + "</span>"
+        +   "<div class='tight' style='margin-top:4px'>" + esc(r.result) + "</div>"
+        +   (changed ? "<span class='delta'>Changed by the shift</span>" : "") + "</td>"
+        + "<td role='cell' class='why' data-label='Deciding trip'>" + esc(row.cell.trip) + "</td>"
         + "</tr>";
     });
-
     tbody.innerHTML = html;
     summary.textContent = ontime + " on time · " + late + " not reachable · " + other + " unconfirmed";
-    live.textContent = (shifted ? "With a ten-minute later bell: " : "With the current bell: ")
-      + ontime + " of " + CELLS.length + " cells reach the gate on the published service, "
-      + late + " do not, " + other + " cannot be judged yet.";
-    btn.setAttribute("aria-pressed", shifted ? "false" : "true");
-    btn.textContent = shifted ? "Back to the current bell (08:20)" : "Try a ten-minute bell shift";
+
+    var msg = "";
+    if(shifted){
+      var none = now.rows.filter(function(x){ return x.r.state === "noservice"; }).map(function(x){ return x.cell.id; });
+      var wait = now.rows.filter(function(x){ return x.r.state === "missing"; }).map(function(x){ return x.cell.id; });
+      msg = "A bell at " + hhmm(now.bell) + " rescues " + (rescued.length ? rescued.join(", ") : "no cell") + ". "
+        + (still.length ? "Still late: " + still.join(", ") + " — that needs a retimed run, not a bell. " : "")
+        + (none.length ? none.join(", ") + " has no first run, so no bell shift can help. " : "")
+        + (wait.length ? wait.join(", ") + " waits for a person to read its timetable." : "");
+    }
+    effect.textContent = announce ? msg : "";
+    if(announce && !shifted) effect.textContent = "Back to the current bell, " + hhmm(now.bell) + ".";
+    btn.setAttribute("aria-pressed", shifted ? "true" : "false");
   }
 
-  btn.addEventListener("click", function(){ shifted = !shifted; render(); });
-  render();
+  btn.hidden = false;
+  btn.addEventListener("click", function(){ shifted = !shifted; render(true); });
+  render(false);
+
+  if(typeof window !== "undefined"){ window.__bellgap = {classify:classify, audit:audit}; }
 })();
 </script>
 </body>

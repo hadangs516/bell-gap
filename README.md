@@ -37,6 +37,7 @@ timing problem was not. The city subsidises about 194 buses to the tune of 37.9 
 | `proposal.pdf` | The full proposal (problem, method, fix menu, feasibility, impact, privacy, roadmap, references) |
 | `index.html` | The one-page site (GitHub Pages) |
 | `assets/fig1_timeline.png` | Figure 1 — what a bell gap is |
+| `tests/site.test.mjs` | Checks for the one-page site (audit-screen logic, contrast, mobile and accessibility rules): `node tests/site.test.mjs` |
 
 The audit code is not in this repository yet: SPARK is an ideathon track and asks for a researched
 proposal, not a prototype. The four-week pilot described in the proposal is the next step, and its code
